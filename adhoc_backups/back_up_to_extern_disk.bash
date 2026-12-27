@@ -59,6 +59,16 @@ if [[ ! -d $backup_parent_dirpath ]]; then
     exit 2
 fi
 
+# The directory can exist even if the external disk is not mounted. The backup
+# would then be written to the laptop's root partition and fill it up.
+mount_point=$(findmnt --noheadings --output TARGET --target "$backup_parent_dirpath")
+if [[ $mount_point != /media/"$username"/* ]]; then
+    printf "ERROR: No external disk is mounted at %s\n" "$backup_parent_dirpath" >&2
+    printf "Check 'ls /media/%s' - the disk may be locked or mounted under another name\n" \
+        "$username" >&2
+    exit 3
+fi
+
 #-------------------------------------------------------------------------------
 
 backup_dir_path=$backup_parent_dirpath/$backup_dir_name
